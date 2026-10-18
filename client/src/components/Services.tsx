@@ -25,11 +25,11 @@ import { trackServiceInterest, trackPhoneCall } from "@/lib/analytics";
 import emergencyImage from "@assets/generated_images/Emergency_roadside_assistance_service_0f19d632.png";
 import teslaImage from "@assets/generated_images/501_towing_loading_tesla.png";
 
-type ServiceCategory = "all" | "towing" | "roadside" | "specialty" | "commercial";
+type ServiceCategory = "all" | "towing" | "roadside" | "specialty" | "commercial" | "repair";
 
 interface ServiceItem {
   id: string;
-  category: "towing" | "roadside" | "specialty" | "commercial";
+  category: "towing" | "roadside" | "specialty" | "commercial" | "repair";
   title: string;
   tag: string;
   eta: string;
@@ -172,6 +172,22 @@ export default function Services() {
       ],
       link: "/services/commercial-towing",
     },
+    {
+      id: "automotive_diesel_repair",
+      category: "repair",
+      title: "Automotive & Diesel Repair",
+      tag: "Repair Services",
+      eta: "By appointment",
+      icon: Wrench,
+      description: "Need service for a car, pickup, or diesel vehicle? Contact our team to discuss your repair needs and the next steps.",
+      features: [
+        "Automotive and diesel service inquiries",
+        "Discuss your vehicle, symptoms, and repair needs",
+        "Ask about scheduling and service availability",
+        "Call our team for service information",
+      ],
+      link: "/contact",
+    },
   ];
 
   const filteredServices = activeCategory === "all" 
@@ -212,6 +228,7 @@ export default function Services() {
             { id: "roadside", label: "Roadside Assistance" },
             { id: "specialty", label: "Tesla & EV Transport" },
             { id: "commercial", label: "Commercial & Fleet" },
+            { id: "repair", label: "Automotive & Diesel Repair" },
           ].map((tab) => (
             <button
               key={tab.id}
