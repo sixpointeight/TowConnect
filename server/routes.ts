@@ -3,8 +3,43 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { googleMapsService } from "./services/googleMapsService";
 import { PlaceAutocompleteRequest, RouteRequest } from '@shared/types/maps';
+import { getAutoSeoArticle, getAutoSeoImage, handleAutoSeoWebhook, renderAutoSeoArticle } from "./autoseo";
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  app.post('/api/webhooks/autoseo', async (req, res) => {
+    const result = await handleAutoSeoWebhook({
+      method: req.method,
+      authorization: req.get('authorization'),
+      signature: req.get('x-autoseo-signature'),
+      contentType: req.get('content-type'),
+      rawBody: (req as typeof req & { rawBody?: Buffer }).rawBody,
+    });
+    res.status(result.statusCode).set(result.headers).send(result.body);
+  });
+
+  app.get('/api/autoseo/media/:id/:kind', async (req, res) => {
+    try {
+      const image = await getAutoSeoImage(req.params.id, req.params.kind);
+      if (!image) return res.status(404).end();
+      res.set('Content-Type', image.contentType).set('Cache-Control', 'public, max-age=31536000, immutable');
+      res.send(image.data);
+    } catch (error) {
+      console.error('AutoSEO image retrieval failed:', error);
+      res.status(500).end();
+    }
+  });
+
+  app.get('/blog/:slug', async (req, res) => {
+    try {
+      const article = await getAutoSeoArticle(req.params.slug);
+      if (!article) return res.status(404).send('Article not found');
+      res.type('html').send(renderAutoSeoArticle(article, req.params.slug));
+    } catch (error) {
+      console.error('AutoSEO article retrieval failed:', error);
+      res.status(500).send('Unable to load article');
+    }
+  });
+
   // Google Maps API routes
   
   // Place Autocomplete endpoint

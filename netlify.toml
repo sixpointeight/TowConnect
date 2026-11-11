@@ -20,6 +20,21 @@
   to = "/.netlify/functions/maps-calculate-route"
   status = 200
 
+[[redirects]]
+  from = "/api/webhooks/autoseo"
+  to = "/.netlify/functions/autoseo-webhook"
+  status = 200
+
+[[redirects]]
+  from = "/api/autoseo/media/:id/:kind"
+  to = "/.netlify/functions/autoseo-media?id=:id&kind=:kind"
+  status = 200
+
+[[redirects]]
+  from = "/blog/:slug"
+  to = "/.netlify/functions/autoseo-blog?slug=:slug"
+  status = 200
+
 # SPA fallback - all other routes go to index.html
 [[redirects]]
   from = "/*"
