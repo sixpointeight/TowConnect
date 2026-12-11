@@ -151,11 +151,13 @@ export default function Header() {
           <div className="flex items-center justify-between gap-4">
             {/* Logo */}
             <Link href="/" className="flex items-center group">
-              <img
-                src={logoColor}
-                alt="501 Towing & Roadside"
-                className="h-12 md:h-14 w-auto object-contain transition-transform group-hover:scale-105 duration-200"
-              />
+              <div className="bg-slate-950/90 px-2.5 py-1 rounded-xl shadow-sm ring-1 ring-black/10 dark:bg-transparent dark:p-0 dark:shadow-none dark:ring-0 transition-colors">
+                <img
+                  src={logoColor}
+                  alt="501 Towing & Roadside"
+                  className="h-12 md:h-14 w-auto object-contain transition-transform group-hover:scale-105 duration-200"
+                />
+              </div>
             </Link>
 
             {/* Desktop Navigation Links */}
