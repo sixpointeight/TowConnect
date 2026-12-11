@@ -214,19 +214,19 @@ export default function RateCalculatorPreview() {
               <div className="space-y-2.5 text-xs">
                 <div className="flex items-center justify-between py-2 border-b border-border/50">
                   <span className="text-muted-foreground font-medium">Standard Hookup & Safety Rigging</span>
-                  <span className="font-bold text-foreground">${RATES.HOOKUP}.00</span>
+                  <span className="font-bold text-foreground">${RATES.HOOKUP.toFixed(2)}</span>
                 </div>
                 <div className="flex items-center justify-between py-2 border-b border-border/50">
                   <span className="text-muted-foreground font-medium">Loaded Transport (Vehicle on Bed)</span>
-                  <span className="font-bold text-foreground">${RATES.LOADED}.00 / mile</span>
+                  <span className="font-bold text-foreground">${RATES.LOADED.toFixed(2)} / mile</span>
                 </div>
                 <div className="flex items-center justify-between py-2 border-b border-border/50">
                   <span className="text-muted-foreground font-medium">Enroute Dispatch (Office → Pickup)</span>
-                  <span className="font-bold text-foreground">${RATES.ENROUTE}.00 / mile</span>
+                  <span className="font-bold text-foreground">${RATES.ENROUTE.toFixed(2)} / mile</span>
                 </div>
                 <div className="flex items-center justify-between py-2">
                   <span className="text-muted-foreground font-medium">Deadhead Return (Drop-off → Office)</span>
-                  <span className="font-bold text-foreground">${RATES.DEADHEAD}.00 / mile</span>
+                  <span className="font-bold text-foreground">${RATES.DEADHEAD.toFixed(2)} / mile</span>
                 </div>
               </div>
             </div>
