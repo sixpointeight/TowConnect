@@ -21,6 +21,11 @@
   status = 200
 
 [[redirects]]
+  from = "/api/maps/reviews"
+  to = "/.netlify/functions/maps-reviews"
+  status = 200
+
+[[redirects]]
   from = "/api/webhooks/autoseo"
   to = "/.netlify/functions/autoseo-webhook"
   status = 200

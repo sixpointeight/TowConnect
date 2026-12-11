@@ -6,13 +6,19 @@ import {
   PlaceAutocompleteResponse,
   RouteCalculation,
   RouteRequest,
+  GoogleBusinessReviewsResponse,
   OFFICE_ADDRESS,
   RATES
 } from '@shared/types/maps';
 
+const BUSINESS_QUERY = '501 Towing & Roadside, 600 S East St, Benton, AR 72015';
+const REVIEWS_CACHE_TTL_MS = 60 * 60 * 1000;
+
 export class GoogleMapsService {
   private client: Client;
   private apiKey: string;
+  private cachedPlaceId: string | null = null;
+  private cachedReviews: { expiresAt: number; data: GoogleBusinessReviewsResponse } | null = null;
 
   constructor() {
     this.client = new Client({});
@@ -114,6 +120,82 @@ export class GoogleMapsService {
       console.error('Error calculating route rates:', error);
       throw new Error('Failed to calculate route rates');
     }
+  }
+
+  private async resolvePlaceId(): Promise<string> {
+    if (process.env.GOOGLE_PLACE_ID) {
+      return process.env.GOOGLE_PLACE_ID;
+    }
+    if (this.cachedPlaceId) {
+      return this.cachedPlaceId;
+    }
+
+    const url = `https://maps.googleapis.com/maps/api/place/findplacefromtext/json?input=${encodeURIComponent(
+      BUSINESS_QUERY
+    )}&inputtype=textquery&fields=place_id&key=${encodeURIComponent(this.apiKey)}`;
+
+    const res = await fetch(url);
+    const data = await res.json();
+
+    if (data.status !== 'OK' || !data.candidates?.[0]?.place_id) {
+      throw new Error(data.error_message || `Unable to resolve Google Place ID (${data.status})`);
+    }
+
+    this.cachedPlaceId = data.candidates[0].place_id as string;
+    return this.cachedPlaceId;
+  }
+
+  async getBusinessReviews(sort: 'most_relevant' | 'newest' = 'most_relevant'): Promise<GoogleBusinessReviewsResponse> {
+    if (!this.apiKey) {
+      throw new Error('Google Maps API key not configured');
+    }
+
+    if (this.cachedReviews && Date.now() < this.cachedReviews.expiresAt) {
+      return this.cachedReviews.data;
+    }
+
+    const placeId = await this.resolvePlaceId();
+    const detailsUrl = `https://maps.googleapis.com/maps/api/place/details/json?place_id=${encodeURIComponent(
+      placeId
+    )}&fields=name,rating,user_ratings_total,reviews,url&reviews_sort=${sort}&key=${encodeURIComponent(
+      this.apiKey
+    )}`;
+
+    const detailsRes = await fetch(detailsUrl);
+    const detailsData = await detailsRes.json();
+
+    if (detailsData.status !== 'OK' || !detailsData.result) {
+      throw new Error(detailsData.error_message || `Google Places Details error (${detailsData.status})`);
+    }
+
+    const result = detailsData.result;
+    const payload: GoogleBusinessReviewsResponse = {
+      businessName: result.name || '501 Towing & Roadside',
+      rating: typeof result.rating === 'number' ? result.rating : 0,
+      userRatingsTotal: typeof result.user_ratings_total === 'number' ? result.user_ratings_total : 0,
+      googleMapsUrl:
+        result.url ||
+        'https://www.google.com/maps/search/?api=1&query=501+Towing+%26+Roadside+Benton+AR',
+      reviews: Array.isArray(result.reviews)
+        ? result.reviews.map((r: any) => ({
+            authorName: r.author_name || 'Google User',
+            authorUrl: r.author_url,
+            profilePhotoUrl: r.profile_photo_url,
+            rating: typeof r.rating === 'number' ? r.rating : 5,
+            relativeTimeDescription: r.relative_time_description || '',
+            text: typeof r.text === 'string' ? r.text : '',
+            time: typeof r.time === 'number' ? r.time : 0,
+          }))
+        : [],
+      fetchedAt: new Date().toISOString(),
+    };
+
+    this.cachedReviews = {
+      expiresAt: Date.now() + REVIEWS_CACHE_TTL_MS,
+      data: payload,
+    };
+
+    return payload;
   }
 }
 

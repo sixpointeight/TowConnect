@@ -59,6 +59,25 @@ export interface RouteRequest {
   dropoffAddress: string;
 }
 
+export interface GoogleReview {
+  authorName: string;
+  authorUrl?: string;
+  profilePhotoUrl?: string;
+  rating: number;
+  relativeTimeDescription: string;
+  text: string;
+  time: number;
+}
+
+export interface GoogleBusinessReviewsResponse {
+  businessName: string;
+  rating: number;
+  userRatingsTotal: number;
+  googleMapsUrl: string;
+  reviews: GoogleReview[];
+  fetchedAt: string;
+}
+
 // 501 Towing & Roadside Office Address (hard-coded starting point)
 export const OFFICE_ADDRESS = "501 Towing & Roadside Service, Little Rock, AR";
 

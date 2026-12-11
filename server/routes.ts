@@ -76,6 +76,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Google Business Profile reviews endpoint
+  app.get('/api/maps/reviews', async (req, res) => {
+    try {
+      const sort = req.query.sort === 'newest' ? 'newest' : 'most_relevant';
+      const reviews = await googleMapsService.getBusinessReviews(sort);
+      res.set('Cache-Control', 'public, max-age=3600').json(reviews);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Failed to fetch Google reviews';
+      const status = message.includes('not configured') ? 503 : 500;
+      console.error('Google reviews API error:', error);
+      res.status(status).json({ error: message });
+    }
+  });
+
   // use storage to perform CRUD operations on the storage interface
   // e.g. storage.insertUser(user) or storage.getUserByUsername(username)
 

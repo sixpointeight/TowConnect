@@ -1,138 +1,249 @@
-import { Star, ShieldCheck, CheckCircle2, Quote } from "lucide-react";
+import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { Star, CheckCircle2, ExternalLink, MapPin } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import type { GoogleBusinessReviewsResponse } from "@shared/types/maps";
+
+const GOOGLE_MAPS_FALLBACK_URL =
+  "https://www.google.com/maps/search/?api=1&query=501+Towing+%26+Roadside+600+S+East+St+Benton+AR+72015";
 
 export default function ReviewsSection() {
-  const reviews = [
-    {
-      name: "Marcus Thorne",
-      location: "Benton, AR",
-      vehicle: "Tesla Model Y Performance",
-      service: "Specialized Flatbed Tow",
-      rating: 5,
-      date: "Last week",
-      comment: "I had a sudden high-speed tire blowout on I-30 near Exit 116. As an EV owner, I was terrified someone would drag the car and damage the battery or rims. 501 Towing dispatched immediately, used tire basket straps, and loaded it onto their low-approach flatbed with zero drama. Truly top-tier professionals.",
+  const [sort, setSort] = useState<"most_relevant" | "newest">("most_relevant");
+
+  const { data, isLoading, isError } = useQuery<GoogleBusinessReviewsResponse>({
+    queryKey: ["/api/maps/reviews", sort],
+    queryFn: async () => {
+      const res = await fetch(`/api/maps/reviews?sort=${sort}`);
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.error || "Unable to load Google reviews");
+      }
+      return res.json();
     },
-    {
-      name: "Sarah Lindquist",
-      location: "Little Rock, AR",
-      vehicle: "Honda CR-V",
-      service: "Midnight Lockout Entry",
-      rating: 5,
-      date: "2 weeks ago",
-      comment: "Locked my purse and keys inside my car at 1:30 AM after a late hospital shift. Mike from 501 Towing arrived in under 20 minutes, used an air wedge and had my door unlocked in less than 90 seconds without a single scratch on the paint. Absolutely saved my night.",
-    },
-    {
-      name: "David Robertson",
-      location: "Bryant, AR",
-      vehicle: "Ford F-250 Super Duty",
-      service: "Heavy Duty Tow to Dealership",
-      rating: 5,
-      date: "1 month ago",
-      comment: "My work truck transmission failed while hauling a loaded utility trailer. Most tow companies wouldn't touch a 3/4 ton truck with a trailer. 501 showed up with their heavy wrecker and took care of both seamlessly. Honest, upfront pricing with no surprise add-ons.",
-    },
-    {
-      name: "Amanda Keller",
-      location: "Maumelle, AR",
-      vehicle: "Toyota RAV4 Hybrid",
-      service: "Computerized Jump Start",
-      rating: 5,
-      date: "1 month ago",
-      comment: "My 12V hybrid battery went dead in the dead of winter. The technician tested the alternator, gave me a clean surge-protected jump, and made sure all the dashboard alerts were cleared before leaving. Courteous and knowledgeable!",
-    },
-    {
-      name: "Brian Mitchell",
-      location: "Hot Springs, AR",
-      vehicle: "1969 Chevrolet Camaro SS",
-      service: "Classic Vehicle Transport",
-      rating: 5,
-      date: "2 months ago",
-      comment: "I trust very few people with my classic cars. 501 Towing treated my Camaro like their own pride and joy. The ramp angle cleared my front spoiler by miles and their soft straps kept my custom wheels spotless. 10/10 recommend.",
-    },
-    {
-      name: "Jessica Patel",
-      location: "North Little Rock, AR",
-      vehicle: "Nissan Rogue",
-      service: "Accident Recovery & Insurance Claim",
-      rating: 5,
-      date: "3 months ago",
-      comment: "Got rear-ended on I-40 during rush hour. The police called 501 Towing. The driver cleared the scene safely, helped me get all my belongings, and provided an itemized receipt that State Farm reimbursed 100% within 48 hours. Thank you!",
-    },
-  ];
+    staleTime: 1000 * 60 * 30, // 30 minutes
+    retry: 1,
+  });
+
+  const reviewsWithText =
+    data?.reviews?.filter((rev) => rev.text && rev.text.trim().length > 0) || [];
+  const displayedReviews =
+    reviewsWithText.length > 0 ? reviewsWithText : data?.reviews || [];
+
+  const mapsUrl = data?.googleMapsUrl || GOOGLE_MAPS_FALLBACK_URL;
 
   return (
-    <section className="py-20 bg-muted/20 relative" id="reviews">
+    <section className="py-20 bg-muted/20 relative" id="reviews" data-testid="section-reviews">
       <div className="container mx-auto px-4">
         {/* Section Header */}
-        <div className="text-center max-w-3xl mx-auto mb-14">
-          <Badge variant="outline" className="mb-3 px-3 py-1 text-xs font-semibold border-amber-500/40 text-amber-500">
+        <div className="text-center max-w-3xl mx-auto mb-12">
+          <Badge
+            variant="outline"
+            className="mb-3 px-3 py-1 text-xs font-semibold border-amber-500/40 text-amber-500"
+          >
             <Star className="h-3.5 w-3.5 mr-1 fill-amber-500 text-amber-500" />
-            Verified Customer Feedback
+            Google Business Profile Reviews
           </Badge>
           <h2 className="text-3xl md:text-4xl lg:text-5xl font-extrabold tracking-tight mb-4 text-foreground">
-            Trusted by Thousands Across <span className="text-gradient-accent">Central Arkansas</span>
+            Real Feedback from <span className="text-gradient-accent">Central Arkansas</span> Drivers
           </h2>
           <p className="text-base md:text-lg text-muted-foreground leading-relaxed">
-            See why Arkansas drivers, mechanics, dealerships, and local families rely on 501 Towing & Roadside when unexpected trouble strikes.
+            Live customer reviews pulled directly from our Google Business listing for 501 Towing &amp; Roadside in Benton, AR.
           </p>
 
-          {/* Rating Summary Box */}
-          <div className="mt-6 inline-flex items-center gap-3 px-4 py-2 rounded-full glass-card border border-border/60">
-            <div className="flex text-amber-400">
-              {[...Array(5)].map((_, i) => (
-                <Star key={i} className="h-4 w-4 fill-amber-400" />
+          {/* Live Rating Summary Box */}
+          {isLoading ? (
+            <div className="mt-6 flex justify-center">
+              <Skeleton className="h-10 w-72 rounded-full" />
+            </div>
+          ) : data && data.userRatingsTotal > 0 ? (
+            <div className="mt-6 flex flex-col sm:flex-row items-center justify-center gap-3">
+              <div className="inline-flex items-center gap-3 px-4 py-2 rounded-full glass-card border border-border/60">
+                <div className="flex text-amber-400" aria-label={`${data.rating} out of 5 stars`}>
+                  {[...Array(5)].map((_, i) => (
+                    <Star
+                      key={i}
+                      className={`h-4 w-4 ${
+                        i < Math.round(data.rating)
+                          ? "fill-amber-400 text-amber-400"
+                          : "text-muted-foreground/40"
+                      }`}
+                    />
+                  ))}
+                </div>
+                <span className="text-sm font-black text-foreground">
+                  {data.rating.toFixed(1)} / 5.0 on Google
+                </span>
+                <span className="text-xs text-muted-foreground">
+                  • {data.userRatingsTotal.toLocaleString()} Google Reviews
+                </span>
+              </div>
+
+              <div className="inline-flex items-center gap-1 rounded-full bg-muted/60 p-1 border border-border/60 text-xs">
+                <button
+                  type="button"
+                  onClick={() => setSort("most_relevant")}
+                  className={`px-3 py-1 rounded-full font-semibold transition-colors ${
+                    sort === "most_relevant"
+                      ? "bg-background text-foreground shadow-sm"
+                      : "text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  Most Relevant
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSort("newest")}
+                  className={`px-3 py-1 rounded-full font-semibold transition-colors ${
+                    sort === "newest"
+                      ? "bg-background text-foreground shadow-sm"
+                      : "text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  Newest
+                </button>
+              </div>
+            </div>
+          ) : null}
+        </div>
+
+        {/* Loading Skeletons */}
+        {isLoading && (
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
+            {[...Array(3)].map((_, idx) => (
+              <div
+                key={idx}
+                className="glass-card rounded-2xl p-6 border border-border/70 space-y-4"
+              >
+                <div className="flex items-center justify-between">
+                  <Skeleton className="h-4 w-24" />
+                  <Skeleton className="h-3 w-16" />
+                </div>
+                <div className="space-y-2">
+                  <Skeleton className="h-3 w-full" />
+                  <Skeleton className="h-3 w-5/6" />
+                  <Skeleton className="h-3 w-4/6" />
+                </div>
+                <div className="pt-4 border-t border-border/60 flex items-center gap-3">
+                  <Skeleton className="h-8 w-8 rounded-full" />
+                  <div className="space-y-1.5">
+                    <Skeleton className="h-3 w-28" />
+                    <Skeleton className="h-2.5 w-20" />
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {/* Live Google Reviews Grid */}
+        {!isLoading && !isError && displayedReviews.length > 0 && (
+          <>
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
+              {displayedReviews.map((rev, idx) => (
+                <div
+                  key={`${rev.authorName}-${rev.time}-${idx}`}
+                  className="glass-card rounded-2xl p-6 border border-border/70 flex flex-col justify-between hover:border-accent/40 transition-all shadow-md"
+                >
+                  <div>
+                    <div className="flex items-center justify-between mb-3">
+                      <div className="flex text-amber-400" aria-label={`${rev.rating} out of 5 stars`}>
+                        {[...Array(5)].map((_, i) => (
+                          <Star
+                            key={i}
+                            className={`h-3.5 w-3.5 ${
+                              i < rev.rating
+                                ? "fill-amber-400 text-amber-400"
+                                : "text-muted-foreground/30"
+                            }`}
+                          />
+                        ))}
+                      </div>
+                      <span className="text-[11px] font-semibold text-muted-foreground">
+                        {rev.relativeTimeDescription}
+                      </span>
+                    </div>
+
+                    <p className="text-xs sm:text-sm text-foreground leading-relaxed mb-4 italic">
+                      {rev.text ? `"${rev.text}"` : `Rated ${rev.rating} out of 5 stars on Google.`}
+                    </p>
+                  </div>
+
+                  <div className="pt-4 border-t border-border/60 flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      {rev.profilePhotoUrl ? (
+                        <img
+                          src={rev.profilePhotoUrl}
+                          alt={rev.authorName}
+                          className="h-8 w-8 rounded-full object-cover flex-shrink-0 border border-border/60"
+                          referrerPolicy="no-referrer"
+                          loading="lazy"
+                        />
+                      ) : (
+                        <div className="h-8 w-8 rounded-full bg-primary/15 text-primary font-bold text-xs flex items-center justify-center flex-shrink-0">
+                          {rev.authorName.charAt(0).toUpperCase()}
+                        </div>
+                      )}
+                      <div className="min-w-0">
+                        <h3 className="text-xs font-bold text-foreground flex items-center gap-1 truncate">
+                          <span className="truncate">{rev.authorName}</span>
+                          <span title="Verified Google Review">
+                            <CheckCircle2 className="h-3 w-3 text-emerald-500 flex-shrink-0" />
+                          </span>
+                        </h3>
+                        <p className="text-[11px] text-muted-foreground">Google Review</p>
+                      </div>
+                    </div>
+
+                    {rev.authorUrl && (
+                      <a
+                        href={rev.authorUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-[11px] font-semibold text-accent hover:underline flex items-center gap-1 flex-shrink-0"
+                      >
+                        View
+                        <ExternalLink className="h-3 w-3" />
+                      </a>
+                    )}
+                  </div>
+                </div>
               ))}
             </div>
-            <span className="text-sm font-black text-foreground">4.9 / 5.0 Rating</span>
-            <span className="text-xs text-muted-foreground">• Over 500+ Local Motorists Served</span>
-          </div>
-        </div>
 
-        {/* Reviews Grid */}
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
-          {reviews.map((rev, idx) => (
-            <div
-              key={idx}
-              className="glass-card rounded-2xl p-6 border border-border/70 flex flex-col justify-between hover:border-accent/40 transition-all shadow-md"
-            >
-              <div>
-                <div className="flex items-center justify-between mb-3">
-                  <div className="flex text-amber-400">
-                    {[...Array(rev.rating)].map((_, i) => (
-                      <Star key={i} className="h-3.5 w-3.5 fill-amber-400" />
-                    ))}
-                  </div>
-                  <span className="text-[11px] font-semibold text-muted-foreground">
-                    {rev.date}
-                  </span>
-                </div>
-
-                <p className="text-xs sm:text-sm text-foreground leading-relaxed mb-4 italic">
-                  "{rev.comment}"
-                </p>
-              </div>
-
-              <div className="pt-4 border-t border-border/60">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <h3 className="text-xs font-bold text-foreground flex items-center gap-1">
-                      {rev.name}
-                      <span title="Verified Customer">
-                        <CheckCircle2 className="h-3 w-3 text-emerald-500" />
-                      </span>
-                    </h3>
-                    <p className="text-[11px] text-muted-foreground">{rev.location}</p>
-                  </div>
-                  <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-muted text-muted-foreground">
-                    {rev.service}
-                  </span>
-                </div>
-                <div className="text-[10px] text-accent font-medium mt-1">
-                  Vehicle: {rev.vehicle}
-                </div>
-              </div>
+            <div className="mt-10 text-center">
+              <Button asChild variant="outline" className="rounded-xl text-xs font-bold">
+                <a href={mapsUrl} target="_blank" rel="noopener noreferrer">
+                  <MapPin className="h-3.5 w-3.5 mr-1.5 text-accent" />
+                  Read All Google Reviews &amp; Leave Feedback
+                  <ExternalLink className="h-3.5 w-3.5 ml-1.5" />
+                </a>
+              </Button>
             </div>
-          ))}
-        </div>
+          </>
+        )}
+
+        {/* Graceful Fallback if API Key Pending / Unavailable */}
+        {!isLoading && (isError || displayedReviews.length === 0) && (
+          <div className="max-w-xl mx-auto glass-card rounded-2xl p-8 border border-border/70 text-center space-y-4">
+            <div className="inline-flex items-center justify-center p-3 rounded-full bg-amber-500/10 text-amber-500">
+              <MapPin className="h-6 w-6" />
+            </div>
+            <h3 className="text-lg font-bold text-foreground">
+              View Our Live Google Business Reviews
+            </h3>
+            <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
+              Live Google reviews will appear here automatically once the Google Maps Places API key is connected. You can also read our latest customer reviews directly on Google Maps.
+            </p>
+            <Button asChild className="bg-accent hover:bg-accent/90 text-accent-foreground font-bold rounded-xl text-xs">
+              <a href={mapsUrl} target="_blank" rel="noopener noreferrer">
+                Open 501 Towing on Google Maps
+                <ExternalLink className="h-3.5 w-3.5 ml-1.5" />
+              </a>
+            </Button>
+          </div>
+        )}
       </div>
     </section>
   );
