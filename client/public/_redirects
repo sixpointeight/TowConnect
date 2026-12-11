@@ -1,1 +1,7 @@
-/*    /index.html   200
+/api/maps/places/autocomplete   /.netlify/functions/maps-places-autocomplete   200
+/api/maps/calculate-route       /.netlify/functions/maps-calculate-route       200
+/api/maps/reviews               /.netlify/functions/maps-reviews               200
+/api/webhooks/autoseo           /.netlify/functions/autoseo-webhook            200
+/api/autoseo/media/:id/:kind    /.netlify/functions/autoseo-media?id=:id&kind=:kind   200
+/blog/:slug                     /.netlify/functions/autoseo-blog?slug=:slug    200
+/*                              /index.html                                    200

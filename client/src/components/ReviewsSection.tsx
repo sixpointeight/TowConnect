@@ -15,9 +15,16 @@ export default function ReviewsSection() {
   const { data, isLoading, isError } = useQuery<GoogleBusinessReviewsResponse>({
     queryKey: ["/api/maps/reviews", sort],
     queryFn: async () => {
-      const res = await fetch(`/api/maps/reviews?sort=${sort}`);
-      if (!res.ok) {
-        const err = await res.json().catch(() => ({}));
+      const res = await fetch(`/api/maps/reviews?sort=${sort}`, {
+        headers: {
+          Accept: "application/json",
+        },
+      });
+      const contentType = res.headers.get("content-type") || "";
+      if (!res.ok || !contentType.includes("application/json")) {
+        const err = contentType.includes("application/json")
+          ? await res.json().catch(() => ({}))
+          : {};
         throw new Error(err.error || "Unable to load Google reviews");
       }
       return res.json();
