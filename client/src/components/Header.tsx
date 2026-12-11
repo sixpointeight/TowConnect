@@ -26,15 +26,12 @@ import {
   NavigationMenuTrigger,
 } from "@/components/ui/navigation-menu";
 import ThemeToggle from "./ThemeToggle";
-import { useTheme } from "@/hooks/useTheme";
 import { trackPhoneCall, trackNavigation, trackEmergencyBanner } from "@/lib/analytics";
-import logoBlack from "@assets/generated_images/logo-black.svg";
-import logoWhite from "@assets/generated_images/logo-white.svg";
+import logoColor from "@assets/generated_images/501-towing-logo-color.png";
 
 export default function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [location] = useLocation();
-  const theme = useTheme();
 
   useEffect(() => {
     trackEmergencyBanner("view");
@@ -153,20 +150,12 @@ export default function Header() {
         <div className="container mx-auto px-4 py-3.5">
           <div className="flex items-center justify-between gap-4">
             {/* Logo */}
-            <Link href="/" className="flex items-center gap-3 group">
+            <Link href="/" className="flex items-center group">
               <img
-                src={theme === "dark" ? logoWhite : logoBlack}
+                src={logoColor}
                 alt="501 Towing & Roadside"
-                className="h-10 md:h-11 w-auto object-contain transition-transform group-hover:scale-105 duration-200"
+                className="h-12 md:h-14 w-auto object-contain transition-transform group-hover:scale-105 duration-200"
               />
-              <div className="hidden lg:flex flex-col">
-                <span className="font-extrabold text-base tracking-tight leading-tight">
-                  501 TOWING
-                </span>
-                <span className="text-[10px] font-semibold text-accent tracking-widest uppercase">
-                  & Roadside Service
-                </span>
-              </div>
             </Link>
 
             {/* Desktop Navigation Links */}
