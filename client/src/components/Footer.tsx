@@ -79,7 +79,7 @@ export default function Footer() {
               <img
                 src={logoWhite}
                 alt="501 Towing & Roadside"
-                className="h-16 w-auto mb-2 object-contain"
+                className="h-24 md:h-28 w-auto mb-3 object-contain"
               />
             </Link>
             <p className="text-xs text-slate-400 leading-relaxed pr-4">

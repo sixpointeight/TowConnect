@@ -150,14 +150,14 @@ export default function Header() {
 
       {/* Main Glass Header */}
       <header className="sticky top-0 z-40 bg-background/85 backdrop-blur-xl border-b border-border/60 transition-colors">
-        <div className="container mx-auto px-4 py-3.5">
+        <div className="container mx-auto px-4 py-2.5">
           <div className="flex items-center justify-between gap-4">
             {/* Logo */}
             <Link href="/" className="flex items-center group">
               <img
                 src={theme === "dark" ? logoWhite : logoBlack}
                 alt="501 Towing & Roadside"
-                className="h-12 md:h-14 w-auto object-contain transition-transform group-hover:scale-105 duration-200"
+                className="h-16 md:h-20 w-auto object-contain transition-transform group-hover:scale-105 duration-200"
               />
             </Link>
 
