@@ -17,7 +17,7 @@ import { Badge } from "@/components/ui/badge";
 import { updatePageMeta, setStructuredData, LOCAL_BUSINESS_SCHEMA } from "@/lib/seo";
 import { trackPhoneCall } from "@/lib/analytics";
 
-import teslaImage from "@assets/generated_images/501_towing_loading_tesla.png";
+import teslaImage from "@assets/generated_images/501_towing_loading_tesla.webp";
 
 export default function EvTowingPage() {
   useEffect(() => {

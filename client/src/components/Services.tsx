@@ -22,8 +22,8 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { trackServiceInterest, trackPhoneCall } from "@/lib/analytics";
 
-import emergencyImage from "@assets/generated_images/Emergency_roadside_assistance_service_0f19d632.png";
-import teslaImage from "@assets/generated_images/501_towing_loading_tesla.png";
+import emergencyImage from "@assets/generated_images/Emergency_roadside_assistance_service_0f19d632.webp";
+import teslaImage from "@assets/generated_images/501_towing_loading_tesla.webp";
 
 type ServiceCategory = "all" | "towing" | "roadside" | "specialty" | "commercial" | "repair";
 
@@ -394,6 +394,10 @@ export default function Services() {
                 <img
                   src={teslaImage}
                   alt="501 Towing loading a Tesla Model 3 safely"
+                  width={1280}
+                  height={698}
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-auto object-cover transform group-hover:scale-105 transition-transform duration-500"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent flex items-end p-6">

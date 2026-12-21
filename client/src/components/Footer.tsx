@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { trackPhoneCall } from "@/lib/analytics";
-import logoWhite from "@assets/generated_images/501-towing-logo-white.svg";
+import logoWhite from "@assets/generated_images/501-towing-logo-white.webp";
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();
@@ -79,6 +79,10 @@ export default function Footer() {
               <img
                 src={logoWhite}
                 alt="501 Towing & Roadside"
+                width={112}
+                height={110}
+                loading="lazy"
+                decoding="async"
                 className="h-24 md:h-28 w-auto mb-3 object-contain"
               />
             </Link>

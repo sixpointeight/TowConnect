@@ -15,10 +15,10 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { trackPhoneCall } from "@/lib/analytics";
 
-import wreckerImage from "@assets/generated_images/501-towing-black-wrecker.png";
-import teslaFlatbedImage from "@assets/generated_images/501_towing_loading_tesla.png";
-import truckImage1 from "@assets/generated_images/tow_truck_501_towing_1.jpeg";
-import roadsideUnitImage from "@assets/generated_images/Emergency_roadside_assistance_service_0f19d632.png";
+import wreckerImage from "@assets/generated_images/501-towing-black-wrecker.webp";
+import teslaFlatbedImage from "@assets/generated_images/501_towing_loading_tesla.webp";
+import truckImage1 from "@assets/generated_images/tow_truck_501_towing_1.webp";
+import roadsideUnitImage from "@assets/generated_images/Emergency_roadside_assistance_service_0f19d632.webp";
 
 interface FleetVehicle {
   id: string;
@@ -169,6 +169,10 @@ export default function FleetSection() {
                 <img
                   src={current.image}
                   alt={current.name}
+                  width={1280}
+                  height={698}
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-72 md:h-80 object-cover object-center transform group-hover:scale-105 transition-transform duration-500"
                 />
                 <div className="absolute top-3 left-3 bg-black/75 backdrop-blur-md px-3 py-1 rounded-full text-xs font-bold text-white border border-white/20">

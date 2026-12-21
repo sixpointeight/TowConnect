@@ -21,7 +21,7 @@ import { Badge } from "@/components/ui/badge";
 import { trackPhoneCall, trackServiceInterest } from "@/lib/analytics";
 import { updatePageMeta } from "@/lib/seo";
 
-import emergencyImage from "@assets/generated_images/Emergency_roadside_assistance_service_0f19d632.png";
+import emergencyImage from "@assets/generated_images/Emergency_roadside_assistance_service_0f19d632.webp";
 
 export default function RoadsideAssistancePage() {
   useEffect(() => {

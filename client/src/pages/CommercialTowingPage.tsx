@@ -17,7 +17,7 @@ import { Badge } from "@/components/ui/badge";
 import { updatePageMeta, setStructuredData, LOCAL_BUSINESS_SCHEMA } from "@/lib/seo";
 import { trackPhoneCall } from "@/lib/analytics";
 
-import wreckerImage from "@assets/generated_images/501-towing-black-wrecker.png";
+import wreckerImage from "@assets/generated_images/501-towing-black-wrecker.webp";
 
 export default function CommercialTowingPage() {
   useEffect(() => {

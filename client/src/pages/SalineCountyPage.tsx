@@ -15,7 +15,7 @@ import { Badge } from "@/components/ui/badge";
 import { updatePageMeta, setStructuredData, LOCAL_BUSINESS_SCHEMA } from "@/lib/seo";
 import { trackPhoneCall } from "@/lib/analytics";
 
-import truckImage from "@assets/generated_images/tow_truck_501_towing_2.jpeg";
+import truckImage from "@assets/generated_images/tow_truck_501_towing_2.webp";
 
 export default function SalineCountyPage() {
   useEffect(() => {

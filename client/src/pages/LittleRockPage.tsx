@@ -15,7 +15,7 @@ import { Badge } from "@/components/ui/badge";
 import { updatePageMeta, setStructuredData, LOCAL_BUSINESS_SCHEMA } from "@/lib/seo";
 import { trackPhoneCall } from "@/lib/analytics";
 
-import highwayImage from "@assets/generated_images/408-light-trail-highway.png";
+import highwayImage from "@assets/generated_images/408-light-trail-highway.webp";
 
 export default function LittleRockPage() {
   useEffect(() => {

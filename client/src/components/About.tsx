@@ -13,8 +13,8 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { trackPhoneCall } from "@/lib/analytics";
 
-import teslaImage from "@assets/generated_images/501_towing_loading_tesla.png";
-import technicianImage from "@assets/generated_images/Professional_towing_technician_c412a32f.png";
+import teslaImage from "@assets/generated_images/501_towing_loading_tesla.webp";
+import technicianImage from "@assets/generated_images/Professional_towing_technician_c412a32f.webp";
 
 export default function About() {
   const stats = [
@@ -146,6 +146,10 @@ export default function About() {
                 <img
                   src={technicianImage}
                   alt="Lead Technician & Operations Manager"
+                  width={112}
+                  height={112}
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-full object-cover object-top"
                   data-testid="img-team-member"
                 />

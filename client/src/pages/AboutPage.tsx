@@ -18,9 +18,9 @@ import { Badge } from "@/components/ui/badge";
 import { updatePageMeta, setStructuredData, LOCAL_BUSINESS_SCHEMA } from "@/lib/seo";
 import { trackPhoneCall } from "@/lib/analytics";
 
-import teslaImage from "@assets/generated_images/501_towing_loading_tesla.png";
-import technicianImage from "@assets/generated_images/Professional_towing_technician_c412a32f.png";
-import fleetImage from "@assets/generated_images/501-towing-black-wrecker.png";
+import teslaImage from "@assets/generated_images/501_towing_loading_tesla.webp";
+import technicianImage from "@assets/generated_images/Professional_towing_technician_c412a32f.webp";
+import fleetImage from "@assets/generated_images/501-towing-black-wrecker.webp";
 
 export default function AboutPage() {
   useEffect(() => {

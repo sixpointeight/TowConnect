@@ -20,10 +20,10 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { trackPhoneCall, trackNavigation } from "@/lib/analytics";
 
-import heroImageTesla from "@assets/generated_images/501_towing_loading_tesla.png";
-import heroImageWrecker from "@assets/generated_images/501-towing-black-wrecker.png";
-import heroImageTruck2 from "@assets/generated_images/tow_truck_501_towing_2.jpeg";
-import heroImageHighway from "@assets/generated_images/408-light-trail-highway.png";
+import heroImageTesla from "@assets/generated_images/501_towing_loading_tesla.webp";
+import heroImageWrecker from "@assets/generated_images/501-towing-black-wrecker.webp";
+import heroImageTruck2 from "@assets/generated_images/tow_truck_501_towing_2.webp";
+import heroImageHighway from "@assets/generated_images/408-light-trail-highway.webp";
 
 export default function Hero() {
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
@@ -62,17 +62,17 @@ export default function Hero() {
       aria-label="Hero section"
       className="relative min-h-[680px] lg:min-h-[740px] flex items-center justify-center overflow-hidden bg-slate-950 text-white"
     >
-      {/* Background Image Carousel with Smooth Crossfade */}
-      {images.map((img, idx) => (
-        <div
-          key={idx}
-          className={`absolute inset-0 bg-cover bg-center transition-all duration-1000 ease-in-out transform ${
-            idx === currentImageIndex ? "opacity-100 scale-100" : "opacity-0 scale-105"
-          }`}
-          style={{ backgroundImage: `url(${img.src})` }}
-          aria-hidden="true"
-        />
-      ))}
+      {/* Active Hero Background Image (only loads active slide for fast LCP) */}
+      <img
+        src={images[currentImageIndex].src}
+        alt=""
+        aria-hidden="true"
+        width={1280}
+        height={698}
+        fetchPriority="high"
+        decoding="async"
+        className="absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-700 ease-in-out"
+      />
 
       {/* Cinematic Multi-Layer Gradient Overlays */}
       <div className="absolute inset-0 bg-gradient-to-r from-slate-950 via-slate-950/85 to-slate-950/65 z-10" />

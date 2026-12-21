@@ -29,7 +29,7 @@ import ThemeToggle from "./ThemeToggle";
 import { useTheme } from "@/hooks/useTheme";
 import { trackPhoneCall, trackNavigation, trackEmergencyBanner } from "@/lib/analytics";
 import logoBlack from "@assets/generated_images/501-towing-logo-black.svg";
-import logoWhite from "@assets/generated_images/501-towing-logo-white.svg";
+import logoWhite from "@assets/generated_images/501-towing-logo-white.webp";
 
 export default function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -157,6 +157,9 @@ export default function Header() {
               <img
                 src={theme === "dark" ? logoWhite : logoBlack}
                 alt="501 Towing & Roadside"
+                width={80}
+                height={79}
+                decoding="async"
                 className="h-16 md:h-20 w-auto object-contain transition-transform group-hover:scale-105 duration-200"
               />
             </Link>
